@@ -38,7 +38,10 @@ when 'freebsd'
   #   ruby（＝rbenv の global）が使われる。それが上の理由で壊れていると net/https が読めずに
   #   ビルドが止まる（作り直したい Ruby が、作り直しの邪魔をする）。RBENV_VERSION=system では
   #   避けられなかった。pkg の ruby は base の OpenSSL にリンクしているので壊れない。
-  configure_opts = '--with-openssl-dir=/usr --with-baseruby=/usr/local/bin/ruby'
+  # --disable-dtrace: FreeBSD 15.2 の lld は、dtrace -G が作る probes.o（.note.GNU-stack が無い）を
+  #   「実行可能スタックが要る」として拒み、miniruby のリンクで止まる（Ruby 4.1.0 で 3 台とも再現・
+  #   pooza/chubo2#338）。DTrace のプローブは使っていないので外す。
+  configure_opts = '--with-openssl-dir=/usr --with-baseruby=/usr/local/bin/ruby --disable-dtrace'
   env = "RUBY_CONFIGURE_OPTS='#{configure_opts}' "
 
   # 標準添付の openssl 拡張が base の libssl にリンクしているか。
